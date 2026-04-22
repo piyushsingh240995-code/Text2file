@@ -1,0 +1,36 @@
+{
+  "entities": {
+    "Share": {
+      "title": "Share",
+      "description": "A shared text document with its metadata",
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string",
+          "description": "The actual text content being shared"
+        },
+        "fileName": {
+          "type": "string",
+          "description": "The name assigned to the file by the user"
+        },
+        "format": {
+          "type": "string",
+          "enum": ["txt", "md", "json", "html"],
+          "description": "The export format of the document"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when the share was created"
+        }
+      },
+      "required": ["text", "fileName", "format", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/shares/{shareId}": {
+      "schema": "Share",
+      "description": "Publicly accessible shared documents by ID"
+    }
+  }
+}

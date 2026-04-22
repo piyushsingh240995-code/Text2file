@@ -1,0 +1,43 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper Functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function isValidShare(data) {
+      return data.keys().hasAll(['text', 'fileName', 'format', 'createdAt']) &&
+             data.keys().size() == 4 &&
+             data.text is string && data.text.size() <= 1000000 && // 1MB limit for firestore doc text field
+             data.fileName is string && data.fileName.size() <= 255 &&
+             data.format in ['txt', 'md', 'json', 'html'] &&
+             data.createdAt == request.time;
+    }
+
+    match /shares/{shareId} {
+      // ID Poisoning Guard
+      // Anyone can read a share if they have the ID
+      allow get: if isValidId(shareId);
+      
+      // Anyone can create a share (anonymous sharing)
+      allow create: if isValidId(shareId) && isValidShare(incoming());
+      
+      // No updates, deletes or list queries allowed for shared documents
+      allow update, delete, list: if false;
+    }
+  }
+}

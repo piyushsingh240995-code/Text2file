@@ -1,0 +1,5 @@
+{
+  "name": "Text2file",
+  "description": "A simple utility to convert pasted text, paragraphs, or sentences into downloadable text files.",
+  "requestFramePermissions": []
+}
